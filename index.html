@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上級バイオ 単語帳</title>
+
+    <style>
+        :root {
+            --primary: #16764b;
+            --primary-dark: #105938;
+            --background: #eef4f0;
+            --surface: #ffffff;
+            --border: #ccd8d1;
+            --text: #1d2c24;
+            --correct: #dff4e7;
+            --correct-border: #25844e;
+            --incorrect: #fde5e2;
+            --incorrect-border: #c94a3e;
+            --muted: #65766d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--background);
+            color: var(--text);
+            font-family:
+                -apple-system, BlinkMacSystemFont,
+                "Hiragino Kaku Gothic ProN",
+                "Yu Gothic",
+                "Meiryo",
+                sans-serif;
+        }
+
+        button,
+        select,
+        input {
+            font: inherit;
+        }
+
+        .app {
+            width: min(100%, 680px);
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 16px;
+            box-shadow: 0 5px 24px rgba(27, 73, 48, 0.12);
+            padding: 20px;
+        }
+
+        h1 {
+            margin: 0 0 20px;
+            font-size: 1.45rem;
+            text-align: center;
+        }
+
+        .setup-row {
+            margin-bottom: 16px;
+        }
+
+        .setup-row > label,
+        .direction-title {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 700;
+        }
+
+        select,
+        .primary-button,
+        .choice,
+        .file-button {
+            width: 100%;
+            min-height: 48px;
+            border-radius: 9px;
+            font-size: 1rem;
+        }
+
+        select {
+            border: 1px solid var(--border);
+            background: #fff;
+            padding: 8px 12px;
+            color: var(--text);
+        }
+
+        .directions {
+            display: grid;
+            gap: 8px;
+        }
+
+        .direction-option {
+            display: flex;
+            align-items: center;
+            min-height: 46px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        .direction-option input {
+            width: 20px;
+            height: 20px;
+            margin: 0 9px 0 0;
+            accent-color: var(--primary);
+        }
+
+        .primary-button {
+            border: 0;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .primary-button:hover,
+        .primary-button:focus {
+            background: var(--primary-dark);
+        }
+
+        .primary-button:disabled,
+        .choice:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .status {
+            min-height: 24px;
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+            line-align: center;
+            text-align: center;
+        }
+
+        .file-picker {
+            display: none;
+            margin-top: 12px;
+        }
+
+        .file-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--primary);
+            background: #fff;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .quiz {
+            margin-top: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .progress {
+            margin: 0 0 12px;
+            color: var(--muted);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .question {
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 0 14px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #f7faf8;
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.65;
+            text-align: center;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .choices {
+            display: grid;
+            gap: 9px;
+        }
+
+        .choice {
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text);
+            padding: 12px 14px;
+            line-height: 1.5;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .choice:hover,
+        .choice:focus {
+            border-color: var(--primary);
+            background: #f2f8f5;
+        }
+
+        .choice.correct {
+            border-color: var(--correct-border);
+            background: var(--correct);
+        }
+
+        .choice.incorrect {
+            border-color: var(--incorrect-border);
+            background: var(--incorrect);
+        }
+
+        .feedback {
+            min-height: 64px;
+            margin: 14px 0 0;
+            padding: 12px;
+            border-radius: 9px;
+            background: #f7faf8;
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+        }
+
+        .next-button {
+            margin-top: 12px;
+        }
+
+        .result {
+            text-align: center;
+        }
+
+        .result-score {
+            margin: 30px 0 8px;
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .result-message {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        @media (max-width: 480px) {
+            .app {
+                padding: 8px;
+            }
+
+            .card {
+                border-radius: 12px;
+                padding: 14px;
+            }
+
+            h1 {
+                font-size: 1.25rem;
+            }
+
+            .question {
+                min-height: 60px;
+                font-size: 1.05rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app">
+        <section class="card">
+            <h1>上級バイオ 単語帳</h1>
+
+            <div id="setup">
+                <div class="setup-row">
+                    <label for="unitSelect">項目</label>
+                    <select id="unitSelect" disabled>
+                        <option>データを読み込み中...</option>
+                    </select>
+                </div>
+
+                <div class="setup-row">
+                    <div class="direction-title">出題方向</div>
+                    <div class="directions">
+                        <label class="direction-option">
+                            <input type="radio" name="direction" value="termToDescription" checked>
+                            <span>単語 → 説明文</span>
+                        </label>
+
+                        <label class="direction-option">
+                            <input type="radio" name="direction" value="descriptionToTerm">
+                            <span>説明文 → 単語</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button id="startButton" class="primary-button" type="button" disabled>
+                    10問を開始
+                </button>
+
+                <label id="filePicker" class="file-picker file-button">
+                    CSVファイルを選択
+                    <input id="fileInput" type="file" accept=".csv,text/csv" hidden>
+                </label>
+
+                <p id="status" class="status" role="status">
+                    問題データを読み込んでいます。
+                </p>
+            </div>
+
+            <section id="quiz" class="quiz hidden" aria-live="polite">
+                <p id="progress" class="progress"></p>
+                <div id="question" class="question"></div>
+                <div id="choices" class="choices"></div>
+                <div id="feedback" class="feedback hidden"></div>
+                <button id="nextButton" class="primary-button next-button hidden" type="button">
+                    次の問題
+                </button>
+            </section>
+        </section>
+    </main>
+
+    <script>
+        const CSV_PATH = "./上級バイオ技術者認定試験_単語帳一覧.csv";
+
+        const unitSelect = document.getElementById("unitSelect");
+        const startButton = document.getElementById("startButton");
+        const status = document.getElementById("status");
+        const filePicker = document.getElementById("filePicker");
+        const fileInput = document.getElementById("fileInput");
+        const quiz = document.getElementById("quiz");
+        const progress = document.getElementById("progress");
+        const questionElement = document.getElementById("question");
+        const choicesElement = document.getElementById("choices");
+        const feedbackElement = document.getElementById("feedback");
+        const nextButton = document.getElementById("nextButton");
+
+        let entries = [];
+        let questions = [];
+        let currentIndex = 0;
+        let correctCount = 0;
+        let answered = false;
+
+        function parseCsv(text) {
+            const rows = [];
+            let row = [];
+            let value = "";
+            let inQuotes = false;
+
+            text = text.replace(/^\uFEFF/, "");
+
+            for (let i = 0; i < text.length; i++) {
+                const character = text[i];
+
+                if (character === '"') {
+                    if (inQuotes && text[i + 1] === '"') {
+                        value += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (character === ',' && !inQuotes) {
+                    row.push(value);
+                    value = "";
+                } else if ((character === '\n' || character === '\r') && !inQuotes) {
+                    if (character === '\r' && text[i + 1] === '\n') {
+                        i++;
+                    }
+
+                    row.push(value);
+
+                    if (row.some(cell => cell.trim() !== "")) {
+                        rows.push(row);
+                    }
+
+                    row = [];
+                    value = "";
+                } else {
+                    value += character;
+                }
+            }
+
+            if (value !== "" || row.length > 0) {
+                row.push(value);
+
+                if (row.some(cell => cell.trim() !== "")) {
+                    rows.push(row);
+                }
+            }
+
+            return rows;
+        }
+
+        function findHeader(headers, name) {
+            return headers.findIndex(header =>
+                String(header).trim() === name
+            );
+        }
+
+        function convertRows(rows) {
+            if (rows.length < 2) {
+                throw new Error("CSVにデータがありません。");
+            }
+
+            const headers = rows[0].map(value => String(value).trim());
+
+            const columnIndexes = {
+                unit: findHeader(headers, "項目"),
+                term: findHeader(headers, "単語（キーワード）"),
+                description: findHeader(headers, "簡単な説明"),
+                termWrong1: findHeader(headers, "【単語→説明】誤答1"),
+                termWrong2: findHeader(headers, "【単語→説明】誤答2"),
+                termWrong3: findHeader(headers, "【単語→説明】誤答3"),
+                descriptionWrong1: findHeader(headers, "【説明→単語】誤答1"),
+                descriptionWrong2: findHeader(headers, "【説明→単語】誤答2"),
+                descriptionWrong3: findHeader(headers, "【説明→単語】誤答3")
+            };
+
+            if (columnIndexes.unit < 0 ||
+                columnIndexes.term < 0 ||
+                columnIndexes.description < 0) {
+                throw new Error("必要な列が見つかりません。");
+            }
+
+            const allColumnsExist = Object.values(columnIndexes).every(index => index >= 0);
+
+            if (!allColumnsExist) {
+                throw new Error("想定誤答の列が見つかりません。");
+            }
+
+            return rows.slice(1)
+                .map(row => {
+                    const unit = String(row[columnIndexes.unit] ?? "").trim();
+                    const term = String(row[columnIndexes.term] ?? "").trim();
+                    const description = String(row[columnIndexes.description] ?? "").trim();
+
+                    return {
+                        unit: unit || "未分類",
+                        term,
+                        description,
+                        termWrong: [
+                            String(row[columnIndexes.termWrong1] ?? "").trim(),
+                            String(row[columnIndexes.termWrong2] ?? "").trim(),
+                            String(row[columnIndexes.termWrong3] ?? "").trim()
+                        ].filter(Boolean),
+                        descriptionWrong: [
+                            String(row[columnIndexes.descriptionWrong1] ?? "").trim(),
+                            String(row[columnIndexes.descriptionWrong2] ?? "").trim(),
+                            String(row[columnIndexes.descriptionWrong3] ?? "").trim()
+                        ].filter(Boolean)
+                    };
+                })
+                .filter(item =>
+                    item.term &&
+                    item.description &&
+                    item.termWrong.length >= 3 &&
+                    item.descriptionWrong.length >= 3
+                );
+        }
+
+        function shuffle(items) {
+            const result = [...items];
+
+            for (let i = result.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [result[i], result[j]] = [result[j], result[i]];
+            }
+
+            return result;
+        }
+
+        function buildUnitSelector() {
+            const unitCounts = new Map();
+
+            entries.forEach(entry => {
+                unitCounts.set(
+                    entry.unit,
+                    (unitCounts.get(entry.unit) || 0) + 1
+                );
+            });
+
+            const units = [...unitCounts.entries()].sort((a, b) =>
+                a[0].localeCompare(b[0], "ja")
+            );
+
+            unitSelect.replaceChildren();
+
+            const allOption = document.createElement("option");
+            allOption.value = "__all__";
+            allOption.textContent = `全項目（${entries.length}問）`;
+            unitSelect.appendChild(allOption);
+
+            units.forEach(([unit, count]) => {
+                const option = document.createElement("option");
+                option.value = unit;
+                option.textContent = `${unit}（${count}問）`;
+                unitSelect.appendChild(option);
+            });
+
+            unitSelect.disabled = false;
+            startButton.disabled = false;
+        }
+
+        function loadCsvText(text) {
+            entries = convertRows(parseCsv(text));
+
+            if (entries.length < 10) {
+                throw new Error("10問分の有効なデータがありません。");
+            }
+
+            buildUnitSelector();
+            status.textContent = `${entries.length}件の単語データを読み込みました。`;
+        }
+
+        async function loadCsvFromServer() {
+            try {
+                const response = await fetch(CSV_PATH);
+
+                if (!response.ok) {
+                    throw new Error("CSVファイルを取得できませんでした。");
+                }
+
+                const text = await response.text();
+                loadCsvText(text);
+            } catch (error) {
+                status.textContent =
+                    "サーバーからCSVを読み込めませんでした。ファイルを選択してください。";
+                filePicker.style.display = "flex";
+                startButton.disabled = true;
+            }
+        }
+
+        fileInput.addEventListener("change", async event => {
+            const file = event.target.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            try {
+                const text = await file.text();
+                loadCsvText(text);
+                filePicker.style.display = "none";
+            } catch (error) {
+                status.textContent = error.message;
+            }
+        });
+
+        function getDirection() {
+            return document.querySelector(
+                'input[name="direction"]:checked'
+            ).value;
+        }
+
+        function makeChoices(entry, direction) {
+            if (direction === "termToDescription") {
+                return shuffle([
+                    entry.description,
+                    ...entry.termWrong.slice(0, 3)
+                ]);
+            }
+
+            return shuffle([
+                entry.term,
+                ...entry.descriptionWrong.slice(0, 3)
+            ]);
+        }
+
+        function startQuiz() {
+            const direction = getDirection();
+            const selectedUnit = unitSelect.value;
+
+            const pool = selectedUnit === "__all__"
+                ? entries
+                : entries.filter(entry => entry.unit === selectedUnit);
+
+            if (pool.length < 10) {
+                status.textContent =
+                    "この項目は10問分のデータがありません。「全項目」を選ぶか、別の項目を選んでください。";
+                return;
+            }
+
+            questions = shuffle(pool)
+                .slice(0, 10)
+                .map(entry => ({
+                    entry,
+                    direction,
+                    choices: makeChoices(entry, direction)
+                }));
+
+            currentIndex = 0;
+            correctCount = 0;
+            answered = false;
+
+            status.textContent = "";
+            quiz.classList.remove("hidden");
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            const question = questions[currentIndex];
+            const entry = question.entry;
+            const direction = question.direction;
+
+            progress.textContent =
+                `問題 ${currentIndex + 1} / 10`;
+
+            if (direction === "termToDescription") {
+                questionElement.textContent = entry.term;
+            } else {
+                questionElement.textContent = entry.description;
+            }
+
+            choicesElement.replaceChildren();
+            feedbackElement.textContent = "";
+            feedbackElement.className = "feedback hidden";
+            nextButton.classList.add("hidden");
+
+            question.choices.forEach(choiceText => {
+                const choiceButton = document.createElement("button");
+                choiceButton.type = "button";
+                choiceButton.className = "choice";
+                choiceButton.textContent = choiceText;
+
+                choiceButton.addEventListener("click", () => {
+                    answerQuestion(choiceButton, choiceText, question);
+                });
+
+                choicesElement.appendChild(choiceButton);
+            });
+        }
+
+        function answerQuestion(selectedButton, selectedText, question) {
+            if (answered) {
+                return;
+            }
+
+            answered = true;
+
+            const entry = question.entry;
+            const correctAnswer = question.direction === "termToDescription"
+                ? entry.description
+                : entry.term;
+
+            const isCorrect = selectedText === correctAnswer;
+
+            if (isCorrect) {
+                correctCount++;
+            }
+
+            [...choicesElement.children].forEach(button => {
+                button.disabled = true;
+
+                if (button.textContent === correctAnswer) {
+                    button.classList.add("correct");
+                }
+            });
+
+            if (!isCorrect) {
+                selectedButton.classList.add("incorrect");
+            }
+
+            feedbackElement.className = "feedback";
+
+            if (isCorrect) {
+                feedbackElement.textContent =
+                    `正解\n単語：${entry.term}\n説明：${entry.description}`;
+            } else {
+                feedbackElement.textContent =
+                    `不正解\n正解：${correctAnswer}\n単語：${entry.term}\n説明：${entry.description}`;
+            }
+
+            nextButton.textContent =
+                currentIndex === 9 ? "結果を見る" : "次の問題";
+
+            nextButton.classList.remove("hidden");
+        }
+
+        function showResult() {
+            progress.textContent = "終了";
+
+            questionElement.className = "question result";
+            questionElement.textContent = "";
+
+            choicesElement.replaceChildren();
+            feedbackElement.className = "feedback hidden";
+            nextButton.classList.add("hidden");
+
+            questionElement.innerHTML =
+                `<div class="result">` +
+                `<div class="result-score">${correctCount} / 10問正解</div>` +
+                `<p class="result-message">正答率 ${correctCount * 10}%</p>` +
+                `</div>`;
+        }
+
+        nextButton.addEventListener("click", () => {
+            currentIndex++;
+
+            if (currentIndex >= 10) {
+                showResult();
+            } else {
+                questionElement.className = "question";
+                showQuestion();
+            }
+        });
+
+        startButton.addEventListener("click", () => {
+            startQuiz();
+        });
+
+        loadCsvFromServer();
+    </script>
+</body>
+</html>
