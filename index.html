@@ -219,16 +219,6 @@
             background: var(--incorrect);
         }
 
-        .feedback {
-            min-height: 64px;
-            margin: 14px 0 0;
-            padding: 12px;
-            border-radius: 9px;
-            background: #f7faf8;
-            line-height: 1.65;
-            overflow-wrap: anywhere;
-        }
-
         .next-button {
             margin-top: 12px;
         }
@@ -335,7 +325,6 @@
         const progress = document.getElementById("progress");
         const questionElement = document.getElementById("question");
         const choicesElement = document.getElementById("choices");
-        const feedbackElement = document.getElementById("feedback");
         const nextButton = document.getElementById("nextButton");
 
         let entries = [];
@@ -616,8 +605,6 @@
             }
 
             choicesElement.replaceChildren();
-            feedbackElement.textContent = "";
-            feedbackElement.className = "feedback hidden";
             nextButton.classList.add("hidden");
 
             question.choices.forEach(choiceText => {
@@ -664,16 +651,6 @@
                 selectedButton.classList.add("incorrect");
             }
 
-            feedbackElement.className = "feedback";
-
-            if (isCorrect) {
-                feedbackElement.textContent =
-                    `正解\n単語：${entry.term}\n説明：${entry.description}`;
-            } else {
-                feedbackElement.textContent =
-                    `不正解\n正解：${correctAnswer}\n単語：${entry.term}\n説明：${entry.description}`;
-            }
-
             nextButton.textContent =
                 currentIndex === 9 ? "結果を見る" : "次の問題";
 
@@ -687,7 +664,6 @@
             questionElement.textContent = "";
 
             choicesElement.replaceChildren();
-            feedbackElement.className = "feedback hidden";
             nextButton.classList.add("hidden");
 
             questionElement.innerHTML =
